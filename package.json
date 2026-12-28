@@ -10,5 +10,6 @@
   },
   "devDependencies": {
     "@webos-tools/cli": "^3.2.6"
-  }
+  },
+  "license": "MIT"
 }

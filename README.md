@@ -87,3 +87,7 @@ Alguns jogos e campeonatos podem proibir mira externa. Confira as regras.
   [guia da comunidade webOS](https://www.webosbrew.org/develop/guides/web-app). Funciona no app
   instalado; no navegador da TV testada, foi recusado.
 - A espessura usa só números pares, porque ímpar borra a mira no centro da tela.
+
+## Licença
+
+[MIT](LICENSE)
