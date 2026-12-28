@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Crosshair</title>
+<style>
+html,body{margin:0;width:1920px;height:1080px;background:#000;overflow:hidden;font-family:sans-serif;color:#fff}
+video,#m{position:absolute;top:0;left:0;width:1920px;height:1080px}
+#menu{position:absolute;right:60px;top:110px;width:600px;padding:24px 0;border-radius:20px;background:rgba(15,18,24,.93);font-size:28px}
+#menu h1{margin:0 32px 14px;font-size:32px}
+.l{margin:0 14px;padding:11px 18px;border-radius:12px}
+.l b{float:right;font-weight:normal}
+.f{background:#fff;color:#111}
+.c{display:inline-block;width:60px;height:26px;border:2px solid #888;border-radius:6px;vertical-align:-5px}
+#menu p{margin:14px 32px 0;font-size:20px;color:#9aa}
+#t{position:absolute;bottom:60px;width:100%;text-align:center;font-size:30px;text-shadow:0 0 6px #000,0 0 6px #000}
+</style></head><body>
+<div id="v"></div>
+<svg id="m" viewBox="-960 -540 1920 1080"></svg>
+<div id="menu" style="display:none"></div>
+<div id="t"></div>
+<script>
+// webOS 4 = Chromium 53: somente ES5.
+function faixa(a,b,p){var r=[];for(;a<=b;a+=p)r.push(a);return r}
+// [chave, rotulo, valores, padrao, sufixo]. Espessura so em numero par: impar borra no centro.
+var OP=[
+ ['on','Mira',[true,false],true],
+ ['forma','Formato',['Cruz','Cruz + ponto','Ponto','Círculo','Círculo + ponto','T','X','Seta'],'Cruz'],
+ ['cor','Cor',['#00ff00','#ff0000','#00ffff','#ffff00','#ff00ff','#ff8000','#ffffff'],'#00ff00'],
+ ['tam','Tamanho',faixa(2,60,2),12],
+ ['esp','Espessura',faixa(2,12,2),2],
+ ['vao','Espaço central',faixa(0,40,2),6],
+ ['x','Posição horizontal',faixa(-300,300,2),0],
+ ['y','Posição vertical',faixa(-400,400,2),0],
+ ['opa','Opacidade',faixa(20,100,10),100,'%'],
+ ['cont','Contorno',[true,false],true],
+ ['hdmi','Entrada HDMI',[1,2,3,4],1]];
+var e={},salvo={},aberto=false,sel=0,tm;
+try{salvo=JSON.parse(localStorage.crosshair)||{}}catch(x){}
+OP.forEach(function(o){e[o[0]]=o[2].indexOf(salvo[o[0]])<0?o[3]:salvo[o[0]]});
+function $(i){return document.getElementById(i)}
+function aviso(s){$('t').textContent=s;clearTimeout(tm);tm=setTimeout(function(){$('t').textContent=''},4000)}
+
+// x = quanto o contorno passa das pontas
+function traco(x){
+  var a=e.vao-x,b=e.vao+e.tam+x,c=e.vao+e.tam,g=e.tam+x,d=Math.round(a*0.707),f=Math.round(b*0.707);
+  var baixo='M'+(-b)+' 0H'+(-a)+'M'+a+' 0H'+b+'M0 '+a+'V'+b;
+  switch(e.forma){
+    case 'Cruz':case 'Cruz + ponto':return baixo+'M0 '+(-b)+'V'+(-a);
+    case 'T':return baixo;
+    case 'X':return [[1,1],[1,-1],[-1,1],[-1,-1]].map(function(s){return 'M'+s[0]*d+' '+s[1]*d+'L'+s[0]*f+' '+s[1]*f}).join('');
+    case 'Círculo':case 'Círculo + ponto':return 'M'+(-c)+' 0A'+c+' '+c+' 0 1 0 '+c+' 0A'+c+' '+c+' 0 1 0 '+(-c)+' 0';
+    case 'Seta':return 'M'+(-g)+' '+g+'L0 0L'+g+' '+g;
+  }
+  return '';
+}
+function desenha(){
+  var ponto=/onto/.test(e.forma),raio=e.forma=='Ponto'?e.tam/2:e.esp;
+  function camada(cor,x){
+    var d=traco(x);
+    return (d?'<path d="'+d+'" fill="none" stroke="'+cor+'" stroke-width="'+(e.esp+2*x)+'"/>':'')+
+      (ponto?'<circle r="'+(raio+x)+'" fill="'+cor+'"/>':'');
+  }
+  $('m').innerHTML=e.on?'<g transform="translate('+e.x+','+(-e.y)+')" opacity="'+e.opa/100+'">'+(e.cont?camada('#000',1):'')+camada(e.cor,0)+'</g>':'';
+}
+function texto(o){
+  var v=e[o[0]];
+  if(o[0]=='cor')return '<span class="c" style="background:'+v+'"></span>';
+  if(o[0]=='x')return v?Math.abs(v)+(v>0?' à direita':' à esquerda'):'Centro';
+  if(o[0]=='y')return v?Math.abs(v)+(v>0?' acima':' abaixo'):'Centro';
+  return v===true?'Ligado':v===false?'Desligado':v+(o[4]||'');
+}
+function menu(){
+  $('menu').style.display=aberto?'':'none';
+  if(!aberto)return;
+  $('menu').innerHTML='<h1>Crosshair</h1>'+OP.map(function(o,i){
+    return '<div class="l'+(i==sel?' f':'')+'">'+o[1]+'<b>'+(i==sel?'◀ ':'')+texto(o)+(i==sel?' ▶':'')+'</b></div>';
+  }).join('')+'<div class="l'+(sel==OP.length?' f':'')+'">Restaurar padrão<b>OK</b></div><p>▲▼ escolhe &nbsp; ◀▶ muda &nbsp; Voltar fecha</p>';
+}
+function video(){
+  $('v').innerHTML='<video autoplay><source type="service/webos-external" src="ext://hdmi:'+e.hdmi+'"></video>';
+  $('v').firstChild.firstChild.addEventListener('error',function(){aviso('HDMI '+e.hdmi+': a TV recusou a imagem')});
+}
+function muda(k,v){
+  var h=e.hdmi;e[k]=v;
+  try{localStorage.crosshair=JSON.stringify(e)}catch(x){}
+  desenha();menu();
+  if(e.hdmi!=h){video();aviso('HDMI '+e.hdmi)}
+}
+function gira(p){var o=OP[sel];if(o){var n=o[2].length;muda(o[0],o[2][(o[2].indexOf(e[o[0]])+p+n)%n])}}
+function padrao(){OP.forEach(function(o){if(o[0]!='hdmi')e[o[0]]=o[3]});muda('on',true)}
+function sair(){if(window.PalmSystem&&PalmSystem.platformBack)PalmSystem.platformBack();else window.close()}
+document.addEventListener('keydown',function(k){
+  var c=k.keyCode,n=c>=96&&c<=105?c-96:c-48,q=OP.length+1;
+  if(n>=1&&n<=4)muda('hdmi',n);
+  else if(n===0)muda('on',!e.on);
+  else if(c==461){if(aberto){aberto=false;menu()}else sair()}
+  else if(c==13){if(!aberto){aberto=true;menu()}else if(sel==OP.length)padrao();else gira(1)}
+  else if(aberto&&(c==38||c==40)){sel=(sel+(c==40?1:q-1))%q;menu()}
+  else if(aberto&&(c==37||c==39))gira(c==39?1:-1);
+  else return;
+  k.preventDefault();
+});
+// Pede a TV para nao ligar o protetor de tela durante o jogo.
+var ponte;
+function luna(m,p,f){
+  var b=new PalmServiceBridge();
+  b.onservicecallback=function(r){try{r=JSON.parse(r)}catch(x){return}if(f)f(r)};
+  b.call('luna://com.webos.service.tvpower/power/'+m,JSON.stringify(p));
+  return b;
+}
+if(window.PalmServiceBridge)ponte=luna('registerScreenSaverRequest',{subscribe:true,clientName:'br.net.ota.crosshair'},function(r){
+  if(r.timestamp)luna('responseScreenSaverRequest',{clientName:'br.net.ota.crosshair',ack:false,timestamp:r.timestamp});
+});
+desenha();menu();video();aviso('OK: menu    0: liga ou desliga a mira');
+</script></body></html>

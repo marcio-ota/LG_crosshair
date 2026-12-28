@@ -1,0 +1,14 @@
+{
+  "name": "lg-crosshair",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Mira na tela para TVs LG webOS, desenhada sobre a entrada HDMI",
+  "scripts": {
+    "test": "python3 teste.py",
+    "package": "ares-package app -o dist --no-minify",
+    "deploy": "npm test && npm run package && ares-install --device tvlg dist/br.net.ota.crosshair_${npm_package_version}_all.ipk && ares-launch --device tvlg br.net.ota.crosshair"
+  },
+  "devDependencies": {
+    "@webos-tools/cli": "^3.2.6"
+  }
+}
