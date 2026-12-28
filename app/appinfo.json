@@ -1,1 +1,1 @@
-{"id":"br.net.ota.crosshair","version":"1.2.0","vendor":"Marcio Ota","type":"web","main":"index.html","title":"Crosshair","icon":"icon.png","largeIcon":"icon.png","resolution":"1920x1080","disableBackHistoryAPI":true,"requiredACG":[]}
+{"id":"br.net.ota.crosshair","version":"1.3.0","vendor":"Marcio Ota","type":"web","main":"index.html","title":"Crosshair","icon":"icon.png","largeIcon":"icon130.png","iconColor":"#f26d6d","resolution":"1920x1080","disableBackHistoryAPI":true,"requiredACG":[]}

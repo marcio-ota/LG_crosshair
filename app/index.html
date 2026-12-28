@@ -3,7 +3,7 @@
 <style>
 html,body{margin:0;width:1920px;height:1080px;background:#000;overflow:hidden;font-family:sans-serif;color:#fff}
 video,#m{position:absolute;top:0;left:0;width:1920px;height:1080px}
-#menu{position:absolute;right:60px;top:110px;width:600px;padding:24px 0;border-radius:20px;background:rgba(15,18,24,.93);font-size:28px}
+#menu{position:absolute;right:60px;top:80px;width:600px;padding:24px 0;border-radius:20px;background:rgba(15,18,24,.93);font-size:28px}
 #menu h1{margin:0 32px 14px;font-size:32px}
 .l{margin:0 14px;padding:11px 18px;border-radius:12px}
 .l b{float:right;font-weight:normal}
@@ -21,6 +21,7 @@ video,#m{position:absolute;top:0;left:0;width:1920px;height:1080px}
 function faixa(a,b,p){var r=[];for(;a<=b;a+=p)r.push(a);return r}
 // [chave, rotulo, valores, padrao, sufixo]. Espessura so em numero par: impar borra no centro.
 var OP=[
+ ['perfil','Perfil',[1,2,3],1],
  ['on','Mira',[true,false],true],
  ['forma','Formato',['Cruz','Cruz + ponto','Ponto','Círculo','Círculo + ponto','T','X','Seta'],'Cruz'],
  ['cor','Cor',['#00ff00','#ff0000','#00ffff','#ffff00','#ff00ff','#ff8000','#ffffff'],'#00ff00'],
@@ -32,9 +33,25 @@ var OP=[
  ['opa','Opacidade',faixa(20,100,10),100,'%'],
  ['cont','Contorno',[true,false],true],
  ['hdmi','Entrada HDMI',[1,2,3,4],1]];
-var e={},salvo={},aberto=false,sel=0,tm;
-try{salvo=JSON.parse(localStorage.crosshair)||{}}catch(x){}
-OP.forEach(function(o){e[o[0]]=o[2].indexOf(salvo[o[0]])<0?o[3]:salvo[o[0]]});
+// Valem para todos os perfis; o resto e de cada um.
+var GERAL=['perfil','on','hdmi'];
+var e={},perfis,aberto=false,sel=0,tm;
+function le(de,geral){OP.forEach(function(o){
+  if(GERAL.indexOf(o[0])>=0==geral)e[o[0]]=o[2].indexOf(de[o[0]])<0?o[3]:de[o[0]];
+})}
+function inicia(){
+  var s={};
+  try{s=JSON.parse(localStorage.crosshair)||{}}catch(x){}
+  // Ate a 1.2 havia uma mira so: ela vira o ponto de partida dos tres perfis.
+  perfis=Array.isArray(s.perfis)?s.perfis:[s,s,s];
+  le(s,true);le(perfis[e.perfil-1]||{},false);
+}
+function salva(){
+  var p={},s={perfis:perfis};
+  OP.forEach(function(o){(GERAL.indexOf(o[0])>=0?s:p)[o[0]]=e[o[0]]});
+  perfis[e.perfil-1]=p;
+  try{localStorage.crosshair=JSON.stringify(s)}catch(x){}
+}
 function $(i){return document.getElementById(i)}
 function aviso(s){$('t').textContent=s;clearTimeout(tm);tm=setTimeout(function(){$('t').textContent=''},4000)}
 
@@ -72,7 +89,7 @@ function menu(){
   if(!aberto)return;
   $('menu').innerHTML='<h1>Crosshair</h1>'+OP.map(function(o,i){
     return '<div class="l'+(i==sel?' f':'')+'">'+o[1]+'<b>'+(i==sel?'◀ ':'')+texto(o)+(i==sel?' ▶':'')+'</b></div>';
-  }).join('')+'<div class="l'+(sel==OP.length?' f':'')+'">Restaurar padrão<b>OK</b></div><p>▲▼ escolhe &nbsp; ◀▶ muda &nbsp; Voltar fecha</p>';
+  }).join('')+'<div class="l'+(sel==OP.length?' f':'')+'">Restaurar este perfil<b>OK</b></div><p>▲▼ escolhe &nbsp; ◀▶ muda &nbsp; Voltar fecha</p>';
 }
 function video(){
   $('v').innerHTML='<video autoplay><source type="service/webos-external" src="ext://hdmi:'+e.hdmi+'"></video>';
@@ -80,12 +97,12 @@ function video(){
 }
 function muda(k,v){
   var h=e.hdmi;e[k]=v;
-  try{localStorage.crosshair=JSON.stringify(e)}catch(x){}
-  desenha();menu();
+  if(k=='perfil'){le(perfis[v-1]||{},false);if(!aberto)aviso('Perfil '+v)}
+  salva();desenha();menu();
   if(e.hdmi!=h){video();aviso('HDMI '+e.hdmi)}
 }
 function gira(p){var o=OP[sel];if(o){var n=o[2].length;muda(o[0],o[2][(o[2].indexOf(e[o[0]])+p+n)%n])}}
-function padrao(){OP.forEach(function(o){if(o[0]!='hdmi')e[o[0]]=o[3]});muda('on',true)}
+function padrao(){OP.forEach(function(o){if(GERAL.indexOf(o[0])<0)e[o[0]]=o[3]});muda('on',true)}
 function sair(){if(window.PalmSystem&&PalmSystem.platformBack)PalmSystem.platformBack();else window.close()}
 document.addEventListener('keydown',function(k){
   var c=k.keyCode,n=c>=96&&c<=105?c-96:c-48,q=OP.length+1;
@@ -95,6 +112,8 @@ document.addEventListener('keydown',function(k){
   else if(c==13){if(!aberto){aberto=true;menu()}else if(sel==OP.length)padrao();else gira(1)}
   else if(aberto&&(c==38||c==40)){sel=(sel+(c==40?1:q-1))%q;menu()}
   else if(aberto&&(c==37||c==39))gira(c==39?1:-1);
+  else if(c==37||c==39)muda('perfil',(e.perfil-1+(c==39?1:2))%3+1);
+  else if(c>=403&&c<=405)muda('perfil',c-402); // vermelho, verde, amarelo
   else return;
   k.preventDefault();
 });
@@ -109,5 +128,5 @@ function luna(m,p,f){
 if(window.PalmServiceBridge)ponte=luna('registerScreenSaverRequest',{subscribe:true,clientName:'br.net.ota.crosshair'},function(r){
   if(r.timestamp)luna('responseScreenSaverRequest',{clientName:'br.net.ota.crosshair',ack:false,timestamp:r.timestamp});
 });
-desenha();menu();video();aviso('OK: menu    0: liga ou desliga a mira');
+inicia();desenha();menu();video();aviso('Perfil '+e.perfil+'  |  OK: menu  |  ◀ ▶: perfil  |  0: liga ou desliga');
 </script></body></html>

@@ -17,13 +17,15 @@ versões podem funcionar, mas não foram testados.
 |---|---|
 | OK | abre o menu |
 | ▲ ▼ | escolhe a linha |
-| ◀ ▶ | muda o valor |
+| ◀ ▶ | no menu, muda o valor; com ele fechado, troca o perfil |
+| Vermelho, verde, amarelo | vai direto ao perfil 1, 2 ou 3 |
 | Voltar | fecha o menu; com ele fechado, sai do app |
 | 0 | liga ou desliga a mira |
 | 1 a 4 | troca a entrada HDMI |
 
 | Ajuste | Opções |
 |---|---|
+| Perfil | 1 a 3, cada um com a sua mira |
 | Formato | cruz, cruz + ponto, ponto, círculo, círculo + ponto, T, X, seta |
 | Cor | verde, vermelho, ciano, amarelo, magenta, laranja, branco |
 | Tamanho, espessura, espaço central | ajustados separadamente |
@@ -32,8 +34,10 @@ versões podem funcionar, mas não foram testados.
 | Contorno | borda preta, para a mira aparecer em qualquer fundo |
 | Entrada HDMI | 1 a 4 (começa no 1) |
 
-**Jogo com a mira fora do centro:** atire em uma parede e mova a mira até a marca do tiro. A posição
-salva vale para todos os jogos.
+**Perfis:** cada um guarda formato, cor, medidas, posição, opacidade e contorno. Use um por jogo. A
+entrada HDMI e o liga/desliga valem para todos.
+
+**Jogo com a mira fora do centro:** atire em uma parede e mova a mira até a marca do tiro.
 
 ## Instalar
 
@@ -86,6 +90,7 @@ Alguns jogos e campeonatos podem proibir mira externa. Confira as regras.
 - O vídeo vem de `<source type="service/webos-external" src="ext://hdmi:N">`, descrito no
   [guia da comunidade webOS](https://www.webosbrew.org/develop/guides/web-app). Funciona no app
   instalado; no navegador da TV testada, foi recusado.
+- O ícone é desenhado em `icone.svg`; `app/icon.png` (80x80) e `app/icon130.png` são gerados dele.
 - A espessura usa só números pares, porque ímpar borra a mira no centro da tela.
 
 ## Licença
