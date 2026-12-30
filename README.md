@@ -18,14 +18,14 @@ versões podem funcionar, mas não foram testados.
 | OK | abre o menu |
 | ▲ ▼ | escolhe a linha |
 | ◀ ▶ | no menu, muda o valor; com ele fechado, troca o perfil |
-| Vermelho, verde, amarelo | vai direto ao perfil 1, 2 ou 3 |
+| Vermelho, verde, amarelo, azul | liga ou desliga o perfil 1, 2, 3 ou 4 (um por vez) |
 | Voltar | fecha o menu; com ele fechado, sai do app |
 | 0 | liga ou desliga a mira |
 | 1 a 4 | troca a entrada HDMI |
 
 | Ajuste | Opções |
 |---|---|
-| Perfil | 1 a 3, cada um com a sua mira |
+| Perfil | 1 a 4, cada um com a sua mira |
 | Formato | cruz, cruz + ponto, ponto, círculo, círculo + ponto, T, X, seta |
 | Cor | verde, vermelho, ciano, amarelo, magenta, laranja, branco |
 | Tamanho, espessura, espaço central | ajustados separadamente |

@@ -10,7 +10,7 @@ function salvo(){return JSON.parse(localStorage.crosshair)}
 try{
 ok(e.forma=='Cruz'&&e.tam==12,'padrao');
 k(48);ok(!e.on&&$('m').innerHTML=='','0 desliga');k(48);ok(e.on,'0 liga');
-k(39);ok(e.perfil==2&&!aberto,'seta sem menu troca o perfil');k(37);ok(e.perfil==1,'volta ao perfil 1');k(37);ok(e.perfil==3,'da a volta');k(403);ok(e.perfil==1,'vermelho');k(13);ok(aberto,'OK abre o menu');
+k(39);ok(e.perfil==2&&!aberto,'seta sem menu troca o perfil');k(37);ok(e.perfil==1,'volta ao perfil 1');k(37);ok(e.perfil==4,'da a volta');k(39);ok(e.perfil==1,'da a volta para a frente');k(406);ok(e.perfil==4,'azul');k(403);ok(e.perfil==1,'vermelho');k(13);ok(aberto,'OK abre o menu');
 OP.forEach(function(o){if(o[0]!='hdmi'&&o[0]!='perfil')for(var j=0;j<=o[2].length;j++){k(39);ok(!/NaN|undefined/.test($('m').innerHTML),o[0]+j)}if(o[0]!='hdmi'&&o[0]!='perfil')k(37);k(40)});
 ok(sel==OP.length,'ultima linha');k(13);ok(e.forma=='Cruz'&&e.esp==2&&e.x===0&&e.on,'restaura padrao');
 k(40);ok(sel==0,'volta ao topo');
@@ -22,7 +22,12 @@ muda('forma','X');k(405);ok(e.forma=='Cruz','perfil 3 independente');
 muda('tam',30);k(13);sel=OP.length;k(13);ok(e.perfil==3&&e.tam==12,'restaura so o atual');k(461);
 inicia();ok(e.perfil==3,'reabre no ultimo perfil');k(403);ok(e.y==-60&&e.cor=='#ff0000','perfil 1 mantido');k(404);ok(e.forma=='X','perfil 2 mantido');
 localStorage.crosshair='{"on":true,"forma":"Círculo + ponto","cor":"#ff0000","tam":16,"hdmi":2}';inicia();
-ok(e.perfil==1&&e.hdmi==2&&e.tam==16,'migra da 1.2');k(405);ok(e.forma=='Círculo + ponto'&&e.tam==16,'migra para os tres');
+ok(e.perfil==1&&e.hdmi==2&&e.tam==16,'migra da 1.2');k(406);ok(e.forma=='Círculo + ponto'&&e.tam==16,'migra para todos');
+localStorage.crosshair='{"perfil":3,"perfis":[{"tam":20},{"tam":22},{"tam":24}]}';inicia();
+ok(e.perfil==3&&e.tam==24,'mantem os perfis da 1.3');k(406);ok(e.tam==12,'perfil 4 novo no padrao');muda('tam',30);inicia();ok(e.perfil==4&&e.tam==30,'salva o perfil 4');k(405);ok(e.tam==24,'perfil 3 da 1.3 mantido');
+k(405);ok(!e.on&&e.perfil==3&&$('m').innerHTML=='','amarelo de novo desliga');k(405);ok(e.on&&e.perfil==3,'amarelo religa');
+k(405);k(404);ok(e.on&&e.perfil==2,'outra cor liga o seu perfil');k(13);ok($('bt').children.length==4&&$('bt').children[1].className=='a','botao aceso');
+k(404);ok(aberto&&!$('bt').querySelector('.a'),'botao apagado');k(461);
 localStorage.crosshair='lixo';inicia();ok(e.tam==12,'dado invalido');
 }catch(x){falhas.push('excecao: '+x.message)}
 document.body.setAttribute('data-r','FALHAS='+falhas.length+' '+falhas.join(', '));
